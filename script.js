@@ -71,3 +71,55 @@ const BADGE_CLASS = ['b0', 'b1', 'b2', 'b3'];
 const ROLES = { student: 'Diák', teacher: 'Tanár', admin: 'Adminisztrátor' };
 const GRADE_COLORS = ['var(--er)', 'var(--wa)', '#8a6df1', 'var(--pr)', 'var(--ok)'];
 
+function makeSub(id, taskId, studentId, status, grade, comment) {
+  const handedIn = status === 'Leadva';
+  return {
+    id, taskId, studentId, status, grade,
+    comment: comment || '',
+    fileName: handedIn ? 'megoldas_' + taskId + '.pdf' : '',
+    fileSize: handedIn ? 150000 : 0,
+  };
+}
+
+function seed() {
+  return {
+    users: [
+      { id: 'u1', name: 'Admin Aranka', email: 'admin@studysync.hu', pass: 'admin123', role: 'admin' },
+      { id: 'u2', name: 'Tóth Tamás', email: 'tanar@studysync.hu', pass: 'tanar123', role: 'teacher' },
+      { id: 'u5', name: 'Szabó Szilvia', email: 'tanar2@studysync.hu', pass: 'tanar123', role: 'teacher' },
+      { id: 'u3', name: 'Kiss Katalin', email: 'diak@studysync.hu', pass: 'diak123', role: 'student' },
+      { id: 'u4', name: 'Nagy Norbert', email: 'diak2@studysync.hu', pass: 'diak123', role: 'student' },
+      { id: 'u6', name: 'Horváth Hanna', email: 'diak3@studysync.hu', pass: 'diak123', role: 'student' },
+    ],
+    tasks: [
+      { id: 't1', title: 'Webfejlesztés – portfólió oldal', desc: 'Reszponzív HTML/CSS portfólió, zip-ben.', due: inDays(4), teacherId: 'u2' },
+      { id: 't2', title: 'Adatbázis ER-diagram', desc: 'Tervezz sémát egy könyvtári rendszerhez (PDF).', due: inDays(1), teacherId: 'u2' },
+      { id: 't3', title: 'Projektterv és Eisenhower-mátrix', desc: 'Készíts ütemtervet és B-tervet.', due: inDays(-2), teacherId: 'u2' },
+      { id: 't4', title: 'HTML és CSS alapok', desc: 'Statikus bemutatkozó oldal.', due: inDays(-21), teacherId: 'u2' },
+      { id: 't5', title: 'JavaScript gyakorlat', desc: 'DOM-kezelés és eseménykezelők.', due: inDays(-12), teacherId: 'u2' },
+      { id: 't6', title: 'SQL lekérdezések', desc: 'JOIN, GROUP BY, szűrések.', due: inDays(-7), teacherId: 'u2' },
+      { id: 't7', title: 'Irodalom – esszé', desc: 'Egy választott mű elemzése (PDF).', due: inDays(6), teacherId: 'u5' },
+    ],
+    subs: [
+      makeSub('s1', 't3', 'u3', 'Leadva', 88, 'Jó munka!'),
+      makeSub('s2', 't4', 'u3', 'Leadva', 72, 'Rendben.'),
+      makeSub('s3', 't5', 'u3', 'Leadva', 91, 'Kiváló!'),
+      makeSub('s4', 't6', 'u3', 'Leadva', 64, 'Fejleszthető.'),
+      makeSub('s5', 't4', 'u4', 'Leadva', 55, 'Elfogadható.'),
+      makeSub('s6', 't5', 'u4', 'Leadva', 68, 'Szép előrelépés.'),
+      makeSub('s7', 't6', 'u4', 'Leadva', null, ''),
+      makeSub('s8', 't3', 'u4', 'Folyamatban', null, ''),
+      makeSub('s9', 't4', 'u6', 'Leadva', 95, 'Példás!'),
+      makeSub('s10', 't5', 'u6', 'Leadva', 83, 'Nagyon jó.'),
+      makeSub('s11', 't6', 'u6', 'Leadva', null, ''),
+      makeSub('s12', 't1', 'u3', 'Folyamatban', null, ''),
+    ],
+  };
+}
+
+let db = JSON.parse(localStorage.getItem('studysync2') || 'null') || seed();
+
+function save() {
+  localStorage.setItem('studysync2', JSON.stringify(db));
+}
+
