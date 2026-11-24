@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudySync</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="login" class="login card" hidden>
+  <div class="logo">StudySync</div>
+  <p class="mu">Házi feladat- és határidőkezelő diákoknak és tanároknak.</p>
+  <form id="lf">
+    <label>E-mail</label><input name="email" type="email" required>
+    <label>Jelszó</label><input name="pass" type="password" required>
+    <p id="err" class="late"></p>
+    <button class="p full">Belépés</button>
+  </form>
+  <p class="mu mt">Demó fiókok:</p>
+  <div class="row">
+    <button data-act="demo" data-e="diak@studysync.hu" data-p="diak123">Diák</button>
+    <button data-act="demo" data-e="tanar@studysync.hu" data-p="tanar123">Tanár</button>
+    <button data-act="demo" data-e="admin@studysync.hu" data-p="admin123">Admin</button>
+  </div>
+</main>
+
+</body>
+</html>
