@@ -25,5 +25,65 @@
   </div>
 </main>
 
+<div id="shell" hidden>
+  <header>
+    <span class="logo">StudySync</span>
+    <nav id="nav"></nav>
+    <span class="mu"><span id="who"></span> <button data-act="out">Kilépés</button></span>
+  </header>
+
+  <div class="wrap">
+
+    <section id="v-dash" hidden>
+      <h2>Vezérlőpult</h2>
+
+      <div id="d-student" hidden>
+        <div class="grid">
+          <div class="card stat"><b id="s-total"></b><span>Összes feladat</span></div>
+          <div class="card stat"><b id="s-open"></b><span>Leadatlan</span></div>
+          <div class="card stat"><b id="s-late" class="late"></b><span>Lejárt határidő</span></div>
+          <div class="card stat"><b id="s-avgj"></b><span>Jegyátlag (1–5)</span></div>
+          <div class="card stat"><b id="s-avgp"></b><span>Átlagpont</span></div>
+        </div>
+        <div class="cols">
+          <div class="card">
+            <h3>Jegyeim alakulása</h3>
+            <p class="mu">Kék: jegyek időrendben · narancs szaggatott: átlag</p>
+            <svg id="s-line" viewBox="0 0 300 140" hidden>
+              <g stroke="var(--bd)">
+                <line x1="30" x2="290" y1="120" y2="120"/><line x1="30" x2="290" y1="95" y2="95"/><line x1="30" x2="290" y1="70" y2="70"/><line x1="30" x2="290" y1="45" y2="45"/><line x1="30" x2="290" y1="20" y2="20"/>
+              </g>
+              <g font-size="10" text-anchor="end" fill="var(--mu)">
+                <text x="22" y="124">1</text><text x="22" y="99">2</text><text x="22" y="74">3</text><text x="22" y="49">4</text><text x="22" y="24">5</text>
+              </g>
+              <line id="s-line-avg" x1="30" x2="290" stroke="var(--wa)" stroke-width="2" stroke-dasharray="5 4"/>
+              <polyline id="s-line-poly" fill="none" stroke="var(--pr)" stroke-width="2.5"/>
+              <g id="s-line-pts"></g>
+            </svg>
+            <p id="s-line-e" class="mu">Még nincs értékelt feladat.</p>
+          </div>
+          <div class="card"><h3>Állapotok</h3><div id="s-donut"></div></div>
+        </div>
+        <div class="card">
+          <h3>Jegyeim</h3>
+          <div id="s-grades-w" class="tw"><table>
+            <thead><tr><th>Feladat</th><th>Pont</th><th>Jegy</th><th>Megjegyzés</th></tr></thead>
+            <tbody id="s-grades"></tbody>
+          </table></div>
+          <p id="s-grades-e" class="mu">Még nincs értékelt feladatod.</p>
+        </div>
+        <div class="card">
+          <h3>Közelgő határidők (7 nap)</h3>
+          <div id="s-up"></div>
+          <p id="s-up-e" class="mu">Nincs közelgő határidő. 🎉</p>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+</div>
+
+<div id="toast"></div>
 </body>
 </html>
