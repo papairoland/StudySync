@@ -16,3 +16,26 @@ button.on{border-color:var(--pr);color:var(--pr);font-weight:600}
 input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;width:100%}
 label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:12px}
+.cols .card{margin:0}
+.stat b{display:block;font-size:28px}
+.stat span{color:var(--mu);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 140px}
+.sp>*{flex:0 1 auto}
+.sp{justify-content:space-between}
+.dn{align-items:center}
+.dn svg{flex:0 0 130px;width:130px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.b0{color:var(--mu)}
+.b1{color:var(--wa)}
+.b2{color:var(--pr)}
+.b3{color:var(--ok)}
+.late{color:var(--er)}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0}
+.bar i{display:block;height:16px;border-radius:5px;background:var(--pr);min-width:3px}
+.bar em{width:110px;font-style:normal;font-size:13px;color:var(--mu)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:8px;border-bottom:1px solid var(--bd);font-size:14px}
