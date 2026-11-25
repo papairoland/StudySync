@@ -180,3 +180,46 @@ function dueSoon(tasks) {
     .sort((a, b) => a.due.localeCompare(b.due));
 }
 
+function barsHtml(items) {
+  if (items.length === 0) return '<p class="mu">Még nincs adat.</p>';
+  const max = Math.max(1, ...items.map(item => item[1]));
+  return items.map(([label, value]) =>
+    `<div class="bar"><em>${esc(label)}</em><i style="width:${(value / max) * 60}%"></i><b>${value}</b></div>`
+  ).join('');
+}
+
+function statusBars(tasks) {
+  const students = allStudents();
+  return barsHtml(STATUSES.map(status => {
+    let count = 0;
+    tasks.forEach(t => {
+      students.forEach(u => {
+        if (statusOf(t.id, u.id) === status) count++;
+      });
+    });
+    return [status, count];
+  }));
+}
+
+function gradeBars(taskIds) {
+  const graded = gradedSubs(null, taskIds);
+  return barsHtml([1, 2, 3, 4, 5].map(k =>
+    [k + '-es', graded.filter(s => gradeOf(s.grade) === k).length]
+  ));
+}
+
+function rankRows(taskIds, limit) {
+  let list = allStudents().map(u => {
+    const graded = gradedSubs(u.id, taskIds);
+    const handedIn = db.subs.filter(s =>
+      s.studentId === u.id && s.status === 'Leadva' && (!taskIds || taskIds.includes(s.taskId))
+    ).length;
+    return { name: u.name, handedIn, points: avgPoints(graded), grade: avgGrade(graded) };
+  });
+  list.sort((a, b) => (b.grade || 0) - (a.grade || 0));
+  if (limit) list = list.slice(0, limit);
+  return list.map((x, i) =>
+    `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>${x.handedIn}</td><td>${fmt(x.points)}</td><td><b>${fmt(x.grade)}</b></td></tr>`
+  );
+}
+
