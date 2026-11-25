@@ -123,3 +123,60 @@ function save() {
   localStorage.setItem('studysync2', JSON.stringify(db));
 }
 
+let me = null;
+let view = 'dash';
+let editId = null;
+let openId = null;
+let filterText = '';
+let filterStatus = '';
+let sortBy = 'due';
+
+function findUser(id) {
+  return db.users.find(u => u.id === id) || { name: '?' };
+}
+
+function findTask(id) {
+  return db.tasks.find(t => t.id === id);
+}
+
+function findSub(taskId, studentId) {
+  return db.subs.find(s => s.taskId === taskId && s.studentId === studentId);
+}
+
+function statusOf(taskId, studentId) {
+  const sub = findSub(taskId, studentId);
+  return sub ? sub.status : STATUSES[0];
+}
+
+function allStudents() {
+  return db.users.filter(u => u.role === 'student');
+}
+
+function visibleTasks() {
+  if (me.role === 'teacher') return db.tasks.filter(t => t.teacherId === me.id);
+  return db.tasks;
+}
+
+function gradedSubs(studentId, taskIds) {
+  return db.subs.filter(s => {
+    if (s.grade == null) return false;
+    if (studentId && s.studentId !== studentId) return false;
+    if (taskIds && !taskIds.includes(s.taskId)) return false;
+    return true;
+  });
+}
+
+function avgPoints(subs) {
+  return average(subs.map(s => s.grade));
+}
+
+function avgGrade(subs) {
+  return average(subs.map(s => gradeOf(s.grade)));
+}
+
+function dueSoon(tasks) {
+  return tasks
+    .filter(t => t.due >= today() && t.due <= inDays(7))
+    .sort((a, b) => a.due.localeCompare(b.due));
+}
+
