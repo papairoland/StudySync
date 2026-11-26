@@ -223,3 +223,33 @@ function rankRows(taskIds, limit) {
   );
 }
 
+function renderStudentDash() {
+  const open = db.tasks.filter(t => statusOf(t.id, me.id) !== 'Leadva');
+  const late = open.filter(t => t.due < today());
+  const myGrades = gradedSubs(me.id);
+
+  setText('s-total', db.tasks.length);
+  setText('s-open', open.length);
+  setText('s-late', late.length);
+  setText('s-avgj', fmt(avgGrade(myGrades)));
+  setText('s-avgp', fmt(avgPoints(myGrades)));
+
+  $('#s-donut').innerHTML = barsHtml(STATUSES.map(status =>
+    [status, db.tasks.filter(t => statusOf(t.id, me.id) === status).length]
+  ));
+
+  fillList('s-grades', myGrades.map(s => {
+    const task = findTask(s.taskId);
+    const g = gradeOf(s.grade);
+    return `<tr><td>${esc(task.title)}</td><td>${s.grade}</td>` +
+      `<td><b style="color:${GRADE_COLORS[g - 1]}">${g}</b></td><td>${esc(s.comment)}</td></tr>`;
+  }));
+
+  fillList('s-up', dueSoon(open).map(t => {
+    const status = statusOf(t.id, me.id);
+    const badge = BADGE_CLASS[STATUSES.indexOf(status)];
+    return `<div class="row sp"><span>${esc(t.title)}</span>` +
+      `<span>${t.due} <span class="badge ${badge}">${status}</span></span></div>`;
+  }));
+}
+
