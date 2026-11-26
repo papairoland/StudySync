@@ -253,3 +253,77 @@ function renderStudentDash() {
   }));
 }
 
+function renderTeacherDash() {
+  const tasks = visibleTasks();
+  const taskIds = tasks.map(t => t.id);
+  const handedIn = db.subs.filter(s => taskIds.includes(s.taskId) && s.status === 'Leadva');
+  const waiting = handedIn.filter(s => s.grade == null);
+  const studentCount = allStudents().length;
+  const rate = tasks.length && studentCount
+    ? Math.round((handedIn.length / (tasks.length * studentCount)) * 100)
+    : 0;
+
+  setText('t-total', tasks.length);
+  setText('t-sub', handedIn.length);
+  setText('t-pend', waiting.length);
+  setText('t-rate', rate + '%');
+  setText('t-avgj', fmt(avgGrade(gradedSubs(null, taskIds))));
+
+  $('#t-bars').innerHTML = barsHtml(tasks.map(t => {
+    const avg = avgPoints(db.subs.filter(s => s.taskId === t.id && s.grade != null));
+    return [t.title.slice(0, 16), Math.round(avg || 0)];
+  }));
+  $('#t-grades').innerHTML = gradeBars(taskIds);
+  $('#t-status').innerHTML = statusBars(tasks);
+
+  fillList('t-pl', waiting.map(s =>
+    `<div class="row sp"><span>${esc(findUser(s.studentId).name)} – ${esc(findTask(s.taskId).title)}</span>` +
+    `<button class="p" data-act="gotask" data-id="${s.taskId}">Értékelés</button></div>`
+  ));
+  fillList('t-rank', rankRows(taskIds));
+  fillList('t-up', dueSoon(tasks).map(t =>
+    `<div class="row sp"><span>${esc(t.title)}</span><span>${t.due}</span></div>`
+  ));
+}
+
+function renderAdminDash() {
+  const students = allStudents();
+  const teachers = db.users.filter(u => u.role === 'teacher');
+  const admins = db.users.filter(u => u.role === 'admin');
+  const overdue = db.tasks.filter(t => t.due < today());
+
+  setText('a-student', students.length);
+  setText('a-teacher', teachers.length);
+  setText('a-admin', admins.length);
+  setText('a-tasks', db.tasks.length);
+  setText('a-subs', db.subs.length);
+  setText('a-avgj', fmt(avgGrade(gradedSubs())));
+
+  $('#a-roles').innerHTML = barsHtml([
+    ['Diák', students.length],
+    ['Tanár', teachers.length],
+    ['Adminisztrátor', admins.length],
+  ]);
+  $('#a-status').innerHTML = statusBars(db.tasks);
+  $('#a-grades').innerHTML = gradeBars();
+  $('#a-bars').innerHTML = barsHtml(teachers.map(t =>
+    [t.name.split(' ')[0], db.tasks.filter(x => x.teacherId === t.id).length]
+  ));
+
+  fillList('a-od', overdue.map(t => {
+    const missing = students.filter(u => statusOf(t.id, u.id) !== 'Leadva').length;
+    return `<tr><td>${esc(t.title)}</td><td>${esc(findUser(t.teacherId).name)}</td><td>${t.due}</td><td>${missing} diák</td></tr>`;
+  }));
+  fillList('a-rank', rankRows(null, 5));
+}
+
+function renderDash() {
+  $('#d-student').hidden = me.role !== 'student';
+  $('#d-teacher').hidden = me.role !== 'teacher';
+  $('#d-admin').hidden = me.role !== 'admin';
+
+  if (me.role === 'student') renderStudentDash();
+  if (me.role === 'teacher') renderTeacherDash();
+  if (me.role === 'admin') renderAdminDash();
+}
+
