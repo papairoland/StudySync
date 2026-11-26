@@ -327,3 +327,105 @@ function renderDash() {
   if (me.role === 'admin') renderAdminDash();
 }
 
+function studentPart(task) {
+  const sub = findSub(task.id, me.id);
+  const status = statusOf(task.id, me.id);
+  const badge = BADGE_CLASS[STATUSES.indexOf(status)];
+
+  const options = STATUSES.map(s =>
+    `<option${s === status ? ' selected' : ''}>${s}</option>`
+  ).join('');
+
+  let fileText = 'Nincs feltöltött fájl (zip vagy pdf).';
+  if (sub && sub.fileName) fileText = '📎 ' + sub.fileName;
+
+  let gradeText = '';
+  if (sub && sub.grade != null) gradeText = `Pontszám: ${sub.grade}/100 – ${sub.comment}`;
+
+  return `
+    <div class="row mt">
+      <div><span class="badge ${badge}">${status}</span></div>
+      <select data-act="status" data-id="${task.id}">${options}</select>
+      <input type="file" accept=".zip,.pdf" data-act="file" data-id="${task.id}">
+    </div>
+    <p class="mu">${esc(fileText)}</p>
+    <p class="gl">${esc(gradeText)}</p>`;
+}
+
+function teacherPart(task) {
+  const isOpen = openId === task.id;
+  let html = `
+    <div class="row mt">
+      <button data-act="edit" data-id="${task.id}">Szerkesztés</button>
+      <button class="d" data-act="del" data-id="${task.id}">Törlés</button>
+      <button data-act="open" data-id="${task.id}">${isOpen ? 'Beadások elrejtése' : 'Beadások'}</button>
+    </div>`;
+
+  if (isOpen) {
+    const rows = allStudents().map(u => {
+      const sub = findSub(task.id, u.id);
+      const status = statusOf(task.id, u.id);
+      const badge = BADGE_CLASS[STATUSES.indexOf(status)];
+      const canGrade = status === 'Leadva';
+      const disabled = canGrade ? '' : ' disabled';
+      const grade = sub && sub.grade != null ? sub.grade : '';
+      const comment = sub ? sub.comment : '';
+      const saveButton = canGrade
+        ? `<button class="p" data-act="grade" data-id="${task.id}" data-u="${u.id}">Mentés</button>`
+        : '';
+      return `<tr>
+        <td>${esc(u.name)}</td>
+        <td><span class="badge ${badge}">${status}</span></td>
+        <td>${esc(sub && sub.fileName ? sub.fileName : '–')}</td>
+        <td><input type="number" min="0" max="100" class="g sm" value="${grade}"${disabled}></td>
+        <td><input class="cm" value="${esc(comment)}"${disabled}></td>
+        <td>${saveButton}</td>
+      </tr>`;
+    }).join('');
+
+    html += `<div class="tw"><table>
+      <thead><tr><th>Diák</th><th>Állapot</th><th>Fájl</th><th>Pont</th><th>Megjegyzés</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  }
+  return html;
+}
+
+function renderTasks() {
+  const isStudent = me.role === 'student';
+  const isTeacher = me.role === 'teacher';
+  const editing = findTask(editId);
+  const search = filterText.toLowerCase();
+
+  $('#tf').hidden = !isTeacher;
+  $('#fst').hidden = !isStudent;
+  $('#tf-title').textContent = editing ? 'Feladat szerkesztése' : 'Új feladat';
+  $('#tf-btn').textContent = editing ? 'Mentés' : 'Létrehozás';
+  $('#tf-cancel').hidden = !editing;
+
+  const tasks = visibleTasks()
+    .filter(t => (t.title + t.desc).toLowerCase().includes(search))
+    .filter(t => !isStudent || !filterStatus || statusOf(t.id, me.id) === filterStatus)
+    .sort((a, b) =>
+      sortBy === 'due' ? a.due.localeCompare(b.due) : a.title.localeCompare(b.title, 'hu')
+    );
+
+  fillList('task-list', tasks.map(task => `
+    <div class="card">
+      <div class="row sp">
+        <div><h3>${esc(task.title)}</h3><span class="mu">${esc(task.desc)}</span></div>
+        <span class="${task.due < today() ? 'late' : ''}">Határidő: <b>${task.due}</b></span>
+      </div>
+      ${isStudent ? studentPart(task) : ''}
+      ${isTeacher ? teacherPart(task) : ''}
+    </div>`));
+}
+
+function renderUsers() {
+  fillList('u-rows', db.users.map(u => {
+    const deleteButton = u.id !== me.id
+      ? `<button class="d" data-act="deluser" data-id="${u.id}">Törlés</button>`
+      : '';
+    return `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${ROLES[u.role]}</td><td>${deleteButton}</td></tr>`;
+  }));
+}
+
