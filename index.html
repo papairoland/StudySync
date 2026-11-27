@@ -150,6 +150,48 @@
       </div>
     </section>
 
+    <section id="v-tasks" hidden>
+      <h2>Feladatok</h2>
+      <form id="tf" class="card" hidden>
+        <h3 id="tf-title"></h3>
+        <label>Cím</label><input name="title" required maxlength="80">
+        <label>Leírás</label><textarea name="desc" rows="2"></textarea>
+        <label>Határidő</label><input name="due" type="date" required>
+        <div class="row mt">
+          <button class="p" id="tf-btn"></button>
+          <button type="button" id="tf-cancel" data-act="cancel" hidden>Mégse</button>
+        </div>
+      </form>
+      <div class="card row">
+        <input id="q" placeholder="Keresés…">
+        <select id="fst" hidden>
+          <option value="">Minden állapot</option>
+          <option>Nincs elkezdve</option><option>Folyamatban</option><option>Kész</option><option>Leadva</option>
+        </select>
+        <select id="fso">
+          <option value="due">Rendezés: határidő</option>
+          <option value="title">Rendezés: cím</option>
+        </select>
+      </div>
+      <div id="task-list"></div>
+      <p id="task-list-e" class="mu">Nincs találat.</p>
+    </section>
+
+    <section id="v-users" hidden>
+      <h2>Felhasználók</h2>
+      <form id="uf" class="card"><div class="row">
+        <input name="name" placeholder="Név" required>
+        <input name="email" type="email" placeholder="E-mail" required>
+        <input name="pass" placeholder="Jelszó (min. 6)" minlength="6" required>
+        <select name="role"><option value="student">Diák</option><option value="teacher">Tanár</option><option value="admin">Adminisztrátor</option></select>
+        <button class="p">Hozzáadás</button>
+      </div></form>
+      <div class="card tw"><table>
+        <thead><tr><th>Név</th><th>E-mail</th><th>Szerepkör</th><th></th></tr></thead>
+        <tbody id="u-rows"></tbody>
+      </table></div>
+    </section>
+
   </div>
 </div>
 
