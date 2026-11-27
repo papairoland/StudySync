@@ -79,6 +79,75 @@
         </div>
       </div>
 
+      <div id="d-teacher" hidden>
+        <div class="grid">
+          <div class="card stat"><b id="t-total"></b><span>Kiadott feladat</span></div>
+          <div class="card stat"><b id="t-sub"></b><span>Beadott megoldás</span></div>
+          <div class="card stat"><b id="t-pend" class="late"></b><span>Értékelésre vár</span></div>
+          <div class="card stat"><b id="t-rate"></b><span>Beadási arány</span></div>
+          <div class="card stat"><b id="t-avgj"></b><span>Osztály jegyátlaga</span></div>
+        </div>
+        <div class="cols">
+          <div class="card"><h3>Átlagpont feladatonként</h3><div id="t-bars"></div></div>
+          <div class="card"><h3>Jegyek eloszlása</h3><div id="t-grades"></div></div>
+          <div class="card"><h3>Beadási állapotok</h3><div id="t-status"></div></div>
+        </div>
+        <div class="card">
+          <h3>Értékelésre váró beadások</h3>
+          <div id="t-pl"></div>
+          <p id="t-pl-e" class="mu">Minden beadás értékelve. ✅</p>
+        </div>
+        <div class="card">
+          <h3>Diákok rangsora</h3>
+          <div class="tw"><table>
+            <thead><tr><th>#</th><th>Diák</th><th>Leadva</th><th>Átlagpont</th><th>Jegyátlag</th></tr></thead>
+            <tbody id="t-rank"></tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <h3>Közelgő határidők (7 nap)</h3>
+          <div id="t-up"></div>
+          <p id="t-up-e" class="mu">Nincs közelgő határidő.</p>
+        </div>
+      </div>
+
+      <div id="d-admin" hidden>
+        <div class="grid">
+          <div class="card stat"><b id="a-student"></b><span>Diák</span></div>
+          <div class="card stat"><b id="a-teacher"></b><span>Tanár</span></div>
+          <div class="card stat"><b id="a-admin"></b><span>Adminisztrátor</span></div>
+          <div class="card stat"><b id="a-tasks"></b><span>Feladat</span></div>
+          <div class="card stat"><b id="a-subs"></b><span>Beadás</span></div>
+          <div class="card stat"><b id="a-avgj"></b><span>Rendszer jegyátlag</span></div>
+        </div>
+        <div class="cols">
+          <div class="card"><h3>Felhasználók szerepkör szerint</h3><div id="a-roles"></div></div>
+          <div class="card"><h3>Beadási állapotok</h3><div id="a-status"></div></div>
+          <div class="card"><h3>Jegyek eloszlása</h3><div id="a-grades"></div></div>
+          <div class="card"><h3>Feladatok tanáronként</h3><div id="a-bars"></div></div>
+        </div>
+        <div class="card">
+          <h3>Lejárt határidejű feladatok</h3>
+          <div id="a-od-w" class="tw"><table>
+            <thead><tr><th>Feladat</th><th>Tanár</th><th>Határidő</th><th>Nem adta le</th></tr></thead>
+            <tbody id="a-od"></tbody>
+          </table></div>
+          <p id="a-od-e" class="mu">Nincs lejárt feladat.</p>
+        </div>
+        <div class="card">
+          <h3>Legjobb diákok</h3>
+          <div class="tw"><table>
+            <thead><tr><th>#</th><th>Diák</th><th>Leadva</th><th>Átlagpont</th><th>Jegyátlag</th></tr></thead>
+            <tbody id="a-rank"></tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <h3>Legutóbbi tevékenység</h3>
+          <div id="a-log"></div>
+          <p id="a-log-e" class="mu">Még nincs esemény.</p>
+          <button class="mt" data-act="nav" data-v="system">Teljes napló</button>
+        </div>
+      </div>
     </section>
 
   </div>
