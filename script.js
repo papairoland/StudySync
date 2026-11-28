@@ -464,3 +464,43 @@ function login(email, pass) {
   render();
 }
 
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form));
+
+  if (form.id === 'lf') {
+    login(data.email, data.pass);
+    return;
+  }
+
+  if (form.id === 'tf') {
+    if (editId) {
+      const task = findTask(editId);
+      task.title = data.title;
+      task.desc = data.desc;
+      task.due = data.due;
+      toast('Feladat módosítva');
+    } else {
+      db.tasks.push({ id: newId(), title: data.title, desc: data.desc, due: data.due, teacherId: me.id });
+      toast('Feladat létrehozva');
+    }
+    editId = null;
+    form.reset();
+  }
+
+  if (form.id === 'uf') {
+    const email = data.email.toLowerCase();
+    if (db.users.some(u => u.email === email)) {
+      toast('Ez az e-mail már létezik');
+      return;
+    }
+    db.users.push({ id: newId(), name: data.name, email, pass: data.pass, role: data.role });
+    toast('Felhasználó hozzáadva');
+    form.reset();
+  }
+
+  save();
+  render();
+});
+
