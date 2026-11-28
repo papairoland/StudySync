@@ -429,3 +429,38 @@ function renderUsers() {
   }));
 }
 
+function render() {
+  $('#login').hidden = !!me;
+  $('#shell').hidden = !me;
+  if (!me) return;
+
+  $('#who').textContent = me.name + ' · ' + ROLES[me.role];
+
+  const tabs = me.role === 'admin'
+    ? [['dash', 'Vezérlőpult'], ['users', 'Felhasználók']]
+    : [['dash', 'Vezérlőpult'], ['tasks', 'Feladatok']];
+  $('#nav').innerHTML = tabs.map(([key, label]) =>
+    `<button data-act="nav" data-v="${key}" class="${view === key ? 'on' : ''}">${label}</button>`
+  ).join('');
+
+  ['dash', 'tasks', 'users'].forEach(v => {
+    $('#v-' + v).hidden = v !== view;
+  });
+
+  if (view === 'dash') renderDash();
+  if (view === 'tasks') renderTasks();
+  if (view === 'users') renderUsers();
+}
+
+function login(email, pass) {
+  const user = db.users.find(u => u.email === email.trim().toLowerCase() && u.pass === pass);
+  if (!user) {
+    $('#err').textContent = 'Hibás e-mail vagy jelszó.';
+    return;
+  }
+  $('#err').textContent = '';
+  me = user;
+  view = 'dash';
+  render();
+}
+
