@@ -578,3 +578,61 @@ document.addEventListener('click', e => {
   render();
 });
 
+document.addEventListener('change', e => {
+  const el = e.target;
+
+  if (el.id === 'fst') {
+    filterStatus = el.value;
+    renderTasks();
+    return;
+  }
+  if (el.id === 'fso') {
+    sortBy = el.value;
+    renderTasks();
+    return;
+  }
+
+  const act = el.dataset.act;
+  if (act !== 'status' && act !== 'file') return;
+
+  const taskId = el.dataset.id;
+  let sub = findSub(taskId, me.id);
+  if (!sub) {
+    sub = { id: newId(), taskId, studentId: me.id, status: STATUSES[0], fileName: '', fileSize: 0, grade: null, comment: '' };
+    db.subs.push(sub);
+  }
+
+  if (act === 'status') {
+    if (el.value === 'Leadva' && !sub.fileName) {
+      toast('Leadás előtt tölts fel egy fájlt!');
+      render();
+      return;
+    }
+    sub.status = el.value;
+  }
+
+  if (act === 'file') {
+    const file = el.files[0];
+    if (!file) return;
+    if (!/\.(zip|pdf)$/i.test(file.name)) {
+      toast('Csak zip vagy pdf engedélyezett');
+      return;
+    }
+    sub.fileName = file.name;
+    sub.fileSize = file.size;
+    if (sub.status === STATUSES[0]) sub.status = STATUSES[1];
+    toast('Fájl csatolva');
+  }
+
+  save();
+  render();
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') {
+    filterText = e.target.value;
+    renderTasks();
+  }
+});
+
+render();
