@@ -504,3 +504,77 @@ document.addEventListener('submit', e => {
   render();
 });
 
+document.addEventListener('click', e => {
+  const button = e.target.closest('[data-act]');
+  if (!button || button.tagName === 'SELECT' || button.tagName === 'INPUT') return;
+
+  const act = button.dataset.act;
+  const id = button.dataset.id;
+
+  if (act === 'demo') {
+    login(button.dataset.e, button.dataset.p);
+    return;
+  }
+
+  if (act === 'nav') {
+    view = button.dataset.v;
+    editId = null;
+  }
+
+  if (act === 'out') {
+    me = null;
+  }
+
+  if (act === 'gotask') {
+    view = 'tasks';
+    openId = id;
+  }
+
+  if (act === 'edit') {
+    editId = id;
+    const task = findTask(id);
+    const fields = $('#tf').elements;
+    fields.title.value = task.title;
+    fields.desc.value = task.desc;
+    fields.due.value = task.due;
+    scrollTo(0, 0);
+  }
+
+  if (act === 'cancel') {
+    editId = null;
+    $('#tf').reset();
+  }
+
+  if (act === 'open') {
+    openId = openId === id ? null : id;
+  }
+
+  if (act === 'del' && confirm('Biztosan törlöd a feladatot és a beadásokat?')) {
+    db.tasks = db.tasks.filter(t => t.id !== id);
+    db.subs = db.subs.filter(s => s.taskId !== id);
+    toast('Törölve');
+  }
+
+  if (act === 'deluser' && confirm('Törlöd a felhasználót?')) {
+    db.users = db.users.filter(u => u.id !== id);
+    db.subs = db.subs.filter(s => s.studentId !== id);
+  }
+
+  if (act === 'grade') {
+    const row = button.closest('tr');
+    const pointsInput = row.querySelector('.g');
+    const points = Number(pointsInput.value);
+    if (pointsInput.value === '' || points < 0 || points > 100) {
+      toast('A pontszám 0–100 között legyen');
+      return;
+    }
+    const sub = findSub(id, button.dataset.u);
+    sub.grade = points;
+    sub.comment = row.querySelector('.cm').value;
+    toast('Értékelés mentve');
+  }
+
+  save();
+  render();
+});
+
