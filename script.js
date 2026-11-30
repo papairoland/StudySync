@@ -429,3 +429,210 @@ function renderUsers() {
   }));
 }
 
+function render() {
+  $('#login').hidden = !!me;
+  $('#shell').hidden = !me;
+  if (!me) return;
+
+  $('#who').textContent = me.name + ' · ' + ROLES[me.role];
+
+  const tabs = me.role === 'admin'
+    ? [['dash', 'Vezérlőpult'], ['users', 'Felhasználók']]
+    : [['dash', 'Vezérlőpult'], ['tasks', 'Feladatok']];
+  $('#nav').innerHTML = tabs.map(([key, label]) =>
+    `<button data-act="nav" data-v="${key}" class="${view === key ? 'on' : ''}">${label}</button>`
+  ).join('');
+
+  ['dash', 'tasks', 'users'].forEach(v => {
+    $('#v-' + v).hidden = v !== view;
+  });
+
+  if (view === 'dash') renderDash();
+  if (view === 'tasks') renderTasks();
+  if (view === 'users') renderUsers();
+}
+
+function login(email, pass) {
+  const user = db.users.find(u => u.email === email.trim().toLowerCase() && u.pass === pass);
+  if (!user) {
+    $('#err').textContent = 'Hibás e-mail vagy jelszó.';
+    return;
+  }
+  $('#err').textContent = '';
+  me = user;
+  view = 'dash';
+  render();
+}
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form));
+
+  if (form.id === 'lf') {
+    login(data.email, data.pass);
+    return;
+  }
+
+  if (form.id === 'tf') {
+    if (editId) {
+      const task = findTask(editId);
+      task.title = data.title;
+      task.desc = data.desc;
+      task.due = data.due;
+      toast('Feladat módosítva');
+    } else {
+      db.tasks.push({ id: newId(), title: data.title, desc: data.desc, due: data.due, teacherId: me.id });
+      toast('Feladat létrehozva');
+    }
+    editId = null;
+    form.reset();
+  }
+
+  if (form.id === 'uf') {
+    const email = data.email.toLowerCase();
+    if (db.users.some(u => u.email === email)) {
+      toast('Ez az e-mail már létezik');
+      return;
+    }
+    db.users.push({ id: newId(), name: data.name, email, pass: data.pass, role: data.role });
+    toast('Felhasználó hozzáadva');
+    form.reset();
+  }
+
+  save();
+  render();
+});
+
+document.addEventListener('click', e => {
+  const button = e.target.closest('[data-act]');
+  if (!button || button.tagName === 'SELECT' || button.tagName === 'INPUT') return;
+
+  const act = button.dataset.act;
+  const id = button.dataset.id;
+
+  if (act === 'demo') {
+    login(button.dataset.e, button.dataset.p);
+    return;
+  }
+
+  if (act === 'nav') {
+    view = button.dataset.v;
+    editId = null;
+  }
+
+  if (act === 'out') {
+    me = null;
+  }
+
+  if (act === 'gotask') {
+    view = 'tasks';
+    openId = id;
+  }
+
+  if (act === 'edit') {
+    editId = id;
+    const task = findTask(id);
+    const fields = $('#tf').elements;
+    fields.title.value = task.title;
+    fields.desc.value = task.desc;
+    fields.due.value = task.due;
+    scrollTo(0, 0);
+  }
+
+  if (act === 'cancel') {
+    editId = null;
+    $('#tf').reset();
+  }
+
+  if (act === 'open') {
+    openId = openId === id ? null : id;
+  }
+
+  if (act === 'del' && confirm('Biztosan törlöd a feladatot és a beadásokat?')) {
+    db.tasks = db.tasks.filter(t => t.id !== id);
+    db.subs = db.subs.filter(s => s.taskId !== id);
+    toast('Törölve');
+  }
+
+  if (act === 'deluser' && confirm('Törlöd a felhasználót?')) {
+    db.users = db.users.filter(u => u.id !== id);
+    db.subs = db.subs.filter(s => s.studentId !== id);
+  }
+
+  if (act === 'grade') {
+    const row = button.closest('tr');
+    const pointsInput = row.querySelector('.g');
+    const points = Number(pointsInput.value);
+    if (pointsInput.value === '' || points < 0 || points > 100) {
+      toast('A pontszám 0–100 között legyen');
+      return;
+    }
+    const sub = findSub(id, button.dataset.u);
+    sub.grade = points;
+    sub.comment = row.querySelector('.cm').value;
+    toast('Értékelés mentve');
+  }
+
+  save();
+  render();
+});
+
+document.addEventListener('change', e => {
+  const el = e.target;
+
+  if (el.id === 'fst') {
+    filterStatus = el.value;
+    renderTasks();
+    return;
+  }
+  if (el.id === 'fso') {
+    sortBy = el.value;
+    renderTasks();
+    return;
+  }
+
+  const act = el.dataset.act;
+  if (act !== 'status' && act !== 'file') return;
+
+  const taskId = el.dataset.id;
+  let sub = findSub(taskId, me.id);
+  if (!sub) {
+    sub = { id: newId(), taskId, studentId: me.id, status: STATUSES[0], fileName: '', fileSize: 0, grade: null, comment: '' };
+    db.subs.push(sub);
+  }
+
+  if (act === 'status') {
+    if (el.value === 'Leadva' && !sub.fileName) {
+      toast('Leadás előtt tölts fel egy fájlt!');
+      render();
+      return;
+    }
+    sub.status = el.value;
+  }
+
+  if (act === 'file') {
+    const file = el.files[0];
+    if (!file) return;
+    if (!/\.(zip|pdf)$/i.test(file.name)) {
+      toast('Csak zip vagy pdf engedélyezett');
+      return;
+    }
+    sub.fileName = file.name;
+    sub.fileSize = file.size;
+    if (sub.status === STATUSES[0]) sub.status = STATUSES[1];
+    toast('Fájl csatolva');
+  }
+
+  save();
+  render();
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') {
+    filterText = e.target.value;
+    renderTasks();
+  }
+});
+
+render();
