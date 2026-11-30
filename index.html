@@ -192,9 +192,78 @@
       </table></div>
     </section>
 
+    <section id="v-system" hidden>
+      <h2>Rendszer</h2>
+      <div class="card">
+        <h3>Tevékenységnapló</h3>
+        <p class="mu">Legutóbbi események (max. 100).</p>
+        <div id="l-rows-w" class="tw"><table>
+          <thead><tr><th>Idő</th><th>Felhasználó</th><th>Esemény</th></tr></thead>
+          <tbody id="l-rows"></tbody>
+        </table></div>
+        <p id="l-rows-e" class="mu">Még nincs esemény.</p>
+        <button class="d mt" data-act="clearlog">Napló törlése</button>
+      </div>
+      <div class="card">
+        <h3>Biztonsági mentés</h3>
+        <p class="mu">Az összes adat JSON-ban. Másold ki mentéshez, vagy illeszd be visszatöltéshez.</p>
+        <textarea id="imp" rows="6"></textarea>
+        <div class="row mt">
+          <button class="p" data-act="import">Visszatöltés a szövegből</button>
+          <button class="d" data-act="reset">Demó adatok visszaállítása</button>
+        </div>
+      </div>
+    </section>
+
   </div>
 </div>
 
 <div id="toast"></div>
+
+<template id="tp-nav"><button data-act="nav" data-f="l" data-cls="on"></button></template>
+<template id="tp-none"><p class="mu">Még nincs adat.</p></template>
+<template id="tp-bar"><div class="bar"><em data-f="l"></em><i data-w="w"></i><b data-f="v"></b></div></template>
+<template id="tp-donut"><div class="row dn"><svg viewBox="0 0 120 120"><g data-slot="segs"></g><text x="60" y="66" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor" data-f="total"></text></svg><div data-slot="leg"></div></div></template>
+<template id="tp-seg"><svg data-wrap><circle r="40" cx="60" cy="60" fill="none" stroke-width="18" transform="rotate(-90 60 60)"/></svg></template>
+<template id="tp-leg"><div class="mu"><span data-c="c">●</span> <span data-f="l"></span>: <b data-f="v"></b></div></template>
+<template id="tp-pt"><svg data-wrap><circle r="4.5" fill="var(--pr)"><title data-f="t"></title></circle></svg></template>
+<template id="tp-grade"><tr><td data-f="t"></td><td data-f="p"></td><td><b data-f="j" data-c="jc"></b></td><td data-f="cm"></td></tr></template>
+<template id="tp-up"><div class="row sp"><span data-f="t"></span><span><span data-f="d"></span> <span class="badge" data-f="st" data-cls="bc"></span></span></div></template>
+<template id="tp-upd"><div class="row sp"><span data-f="t"></span><span data-f="d"></span></div></template>
+<template id="tp-pend"><div class="row sp"><span data-f="t"></span><button class="p" data-act="gotask">Értékelés</button></div></template>
+<template id="tp-rank"><tr><td data-f="i"></td><td data-f="n"></td><td data-f="l"></td><td data-f="p"></td><td><b data-f="j"></b></td></tr></template>
+<template id="tp-od"><tr><td data-f="t"></td><td data-f="tc"></td><td data-f="d"></td><td data-f="n"></td></tr></template>
+<template id="tp-alog"><div class="row sp"><span data-f="m"></span><span class="mu" data-f="meta"></span></div></template>
+<template id="tp-log"><tr><td data-f="t"></td><td data-f="u"></td><td data-f="m"></td></tr></template>
+<template id="tp-user"><tr><td data-f="n"></td><td data-f="e"></td><td data-f="r"></td><td><button class="d" data-act="deluser" data-if="del">Törlés</button></td></tr></template>
+<template id="tp-sub"><tr><td data-f="n"></td><td><span class="badge" data-f="st" data-cls="bc"></span></td><td data-f="fl"></td><td><input type="number" min="0" max="100" class="g sm"></td><td><input class="cm"></td><td><button class="p" data-act="grade" data-if="ok">Mentés</button></td></tr></template>
+<template id="tp-task"><div class="card">
+  <div class="row sp">
+    <div><h3 data-f="title"></h3><span class="mu" data-f="desc"></span></div>
+    <span data-cls="late">Határidő: <b data-f="due"></b></span>
+  </div>
+  <div data-role="student">
+    <div class="row mt">
+      <div><span class="badge" data-f="st" data-cls="bc"></span></div>
+      <select data-act="status"><option>Nincs elkezdve</option><option>Folyamatban</option><option>Kész</option><option>Leadva</option></select>
+      <input type="file" accept=".zip,.pdf" data-act="file">
+    </div>
+    <p class="mu" data-f="file"></p>
+    <p class="gl" data-f="gl" data-if="gl"></p>
+  </div>
+  <div data-role="teacher">
+    <div class="row mt">
+      <button data-act="edit">Szerkesztés</button>
+      <button class="d" data-act="del">Törlés</button>
+      <button data-act="open" data-f="ob"></button>
+    </div>
+    <div class="tw" data-slot="subs" hidden><table>
+      <thead><tr><th>Diák</th><th>Állapot</th><th>Fájl</th><th>Pont</th><th>Megjegyzés</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</div></template>
+
+<script src="script.js"></script>
 </body>
 </html>
